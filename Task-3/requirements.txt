@@ -1,4 +1,3 @@
-pandas
 numpy
-tqdm
-
+pandas
+psycopg2-binary
