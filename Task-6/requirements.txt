@@ -1,1 +1,11 @@
+numpy
+pandas
+matplotlib
+psycopg2-binary
+scipy
+scikit-learn
+joblib
+
+# Optional: only required when USE_EMBEDDINGS = True
+sentence-transformers
 
