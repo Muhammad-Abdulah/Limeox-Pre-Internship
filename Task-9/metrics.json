@@ -1,0 +1,89 @@
+{
+  "model": "distilbert-base-uncased",
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "epochs": 3,
+  "learning_rate": 3e-05,
+  "warmup_steps": 354,
+  "label_smoothing": 0.0,
+  "train_loss": 0.5879,
+  "val_loss": 0.3259,
+  "val_accuracy": 0.9043,
+  "val_macro_f1": 0.906,
+  "test_accuracy": 0.9026,
+  "test_macro_f1": 0.9043,
+  "test_weighted_f1": 0.9026,
+  "per_class": [
+    {
+      "label_id": 0,
+      "category": "AI & Technology",
+      "precision": 0.8987,
+      "recall": 0.8883,
+      "f1": 0.8935,
+      "support": 609
+    },
+    {
+      "label_id": 1,
+      "category": "Business & Markets",
+      "precision": 0.8525,
+      "recall": 0.8491,
+      "f1": 0.8508,
+      "support": 497
+    },
+    {
+      "label_id": 2,
+      "category": "Deals & Shopping",
+      "precision": 0.9013,
+      "recall": 0.9272,
+      "f1": 0.9141,
+      "support": 522
+    },
+    {
+      "label_id": 3,
+      "category": "Entertainment & Culture",
+      "precision": 0.8884,
+      "recall": 0.8963,
+      "f1": 0.8923,
+      "support": 675
+    },
+    {
+      "label_id": 4,
+      "category": "Health & Wellness",
+      "precision": 0.953,
+      "recall": 0.932,
+      "f1": 0.9424,
+      "support": 544
+    },
+    {
+      "label_id": 5,
+      "category": "Politics & Elections",
+      "precision": 0.9299,
+      "recall": 0.8853,
+      "f1": 0.907,
+      "support": 584
+    },
+    {
+      "label_id": 6,
+      "category": "Science & Space",
+      "precision": 0.9109,
+      "recall": 0.8902,
+      "f1": 0.9004,
+      "support": 264
+    },
+    {
+      "label_id": 7,
+      "category": "Sports",
+      "precision": 0.9504,
+      "recall": 0.971,
+      "f1": 0.9606,
+      "support": 414
+    },
+    {
+      "label_id": 8,
+      "category": "World & Crime News",
+      "precision": 0.8605,
+      "recall": 0.8956,
+      "f1": 0.8777,
+      "support": 613
+    }
+  ]
+}
