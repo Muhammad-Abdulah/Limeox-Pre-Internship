@@ -1,1 +1,8 @@
+asyncpg
+httpx[http2]
+trafilatura
+lxml
+python-dateutil
+playwright
+warcio
 
