@@ -1,97 +1,183 @@
-# News Data Preprocessing Pipeline
+# Stage 02 – Tools Setup and Environment Check
 
-A scalable, memory-efficient news preprocessing pipeline built with **Python, Pandas, Multiprocessing, and SQLite**.
+## Overview
 
-Designed to transform raw news articles collected by the scraping pipeline into clean, deduplicated, and ML-ready datasets.
+Stage 02 prepares and verifies the development environment before starting the news data preprocessing stage.
 
-## Pipeline Overview
+This stage checks that the required Python libraries are installed, confirms connectivity to the PostgreSQL database used by the project, verifies the availability of the raw articles table, checks available disk space, and prepares the output directories for subsequent stages.
 
-The preprocessing pipeline performs the following stages:
+The purpose is to ensure that all project notebooks use the same database and that the environment is ready for processing the collected news articles.
 
-| Stage | Process | Description |
+## Objectives
+
+- Verify the Python environment and required dependencies.
+- Check PostgreSQL database connectivity.
+- Confirm that the project is connected to the correct database.
+- Inspect available database tables and their approximate sizes.
+- Count the raw articles stored in the database.
+- Check available disk space before preprocessing.
+- Create the required output directories for upcoming stages.
+
+## Tools and Technologies
+
+| Tool | Purpose |
+|---|---|
+| Python 3 | Main programming language |
+| PostgreSQL | Stores raw and processed news articles |
+| psycopg2 | Connects Python notebooks to PostgreSQL |
+| pandas | Displays database information and package status |
+| NumPy | Numerical operations |
+| Matplotlib | Data visualization support |
+| VS Code | Development environment |
+| Jupyter Notebook | Interactive execution and documentation |
+
+### Optional Libraries
+
+The following libraries are intended for later stages and are checked as optional dependencies:
+
+- scikit-learn – feature engineering and machine learning support.
+- NLTK – natural language processing utilities.
+- Seaborn – additional visualization capabilities.
+
+## Database Configuration
+
+The notebook uses a PostgreSQL connection string (DSN) to connect to the project's database.
+
+Connection settings are loaded in the following priority:
+
+1. `DB_DSN` environment variable.
+2. `dsn.txt` in the current directory.
+3. `scraping/dsn.txt`.
+4. `../scraping/dsn.txt`.
+
+Example connection string:
+
+```text
+postgresql://postgres:PASSWORD@localhost:5432/news
+```
+
+The notebook identifies the connection source and checks whether the environment variable and local configuration files contain different connection strings.
+
+**Security:** The database password should not be committed to version control. Keep `dsn.txt` private and add it to `.gitignore`.
+
+## Implementation Workflow
+
+### 1. Python and Library Verification
+
+Checks the Python version and operating system, then verifies the installation status and versions of required and optional Python packages.
+
+Missing required packages are reported with installation instructions.
+
+### 2. PostgreSQL Database Connection
+
+Establishes a connection using the configured DSN.
+
+The notebook retrieves:
+
+- Current database name.
+- Database user.
+- PostgreSQL server port.
+- PostgreSQL version.
+- Database size.
+
+### 3. Database Table Inspection
+
+Inspects tables and views in the current database schema.
+
+The expected raw input table is:
+
+`articles`
+
+The notebook also checks for tables expected in subsequent stages:
+
+- `articles_preprocessed`
+- `article_decisions`
+- Related validation views.
+
+An exact count of records in the raw `articles` table is retrieved.
+
+### 4. Disk Space Verification
+
+Checks the PostgreSQL raw table size and available disk space in the current working directory.
+
+A minimum of approximately 1.3 times the raw table size is used as the readiness threshold for the next preprocessing stage.
+
+This is a preliminary storage check, not a guarantee of sufficient space for every processing operation.
+
+### 5. Project Directory Preparation
+
+Creates the following directories under `outputs/` if they do not already exist:
+
+```text
+outputs/
+├── 03_preprocessing/
+├── 04_validation/
+├── 05_eda_labeling/
+└── 06_feature_engineering/
+```
+
+### 6. Project Workflow Reference
+
+The notebook documents the overall project sequence:
+
+| Stage | Component | Main responsibility |
 |---|---|---|
-| 1 | Text Cleaning | Removes HTML, URLs, emails, boilerplate, and unwanted formatting. |
-| 2 | Normalization | Standardizes headlines, text, authors, and domains. |
-| 3 | Validation | Filters incomplete and invalid records. |
-| 4 | Quality Filtering | Removes short articles and applies an English-language heuristic. |
-| 5 | Metadata Processing | Normalizes publication timestamps and extracts publication years. |
-| 6 | Feature Engineering | Generates combined text, word counts, and content fingerprints. |
-| 7 | Deduplication | Removes duplicate URLs and article content using persistent SQLite storage. |
-| 8 | Export | Generates a cleaned CSV dataset ready for machine learning. |
-
-## Key Features
-
-- **Efficient Processing:** Reads large CSV files in configurable chunks.
-- **Multiprocessing:** Distributes preprocessing across CPU workers.
-- **Memory Management:** Avoids loading the complete dataset into RAM.
-- **Deduplication:** Uses URL uniqueness and SHA-256 content fingerprints.
-- **Quality Control:** Filters low-quality and non-English articles.
-- **ML-Ready Output:** Generates cleaned text and structured metadata.
-- **Persistent State:** SQLite maintains deduplication records across restarts.
+| 01 | News Scraping | Collect news articles and store raw records in PostgreSQL. |
+| 02 | Tools Setup | Verify the environment, database, and storage readiness. |
+| 03 | Preprocessing | Clean article text, URLs, dates, and related fields. |
+| 04 | Validation | Assess data quality, duplicates, and validation issues. |
+| 05 | EDA and Labelling | Explore the dataset and prepare labelled data. |
+| 06 | Feature Engineering | Prepare features for machine learning. |
 
 ## Installation
 
-**Requirements:** Python 3.10+
+Install the required dependencies:
 
-Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-    pip install -r requirements.txt
-
-## Input Dataset
-
-The pipeline expects a CSV file named `articles_full.csv`, exported from the news scraping pipeline.
-
-Expected columns:
-
-- `url`
-- `headline`
-- `content`
-- `domain`
-- `author`
-- `published_at`
-
-An `id` column is also retained when available.
-
-## Usage
-
-Run the preprocessing pipeline:
-
-    python preprocess.py
-
-The pipeline automatically processes the input in chunks, cleans records, removes duplicates, and exports the results.
+For VS Code, ensure that the Jupyter extension is installed and that the notebook is using the correct Python environment.
 
 ## Configuration
 
-The following parameters can be adjusted in `preprocess.py`:
+Set the PostgreSQL connection string using either an environment variable or a private `dsn.txt` file.
 
-| Parameter | Default | Description |
-|---|---|---|
-| `CHUNK_SIZE` | 50,000 | Records processed per chunk |
-| `MIN_WORDS` | 50 | Minimum article word count |
-| `MAX_WORDS` | 3,000 | Maximum retained article words |
-| `MIN_LATIN_RATIO` | 0.60 | Minimum Latin-letter ratio |
-| `WORKERS` | CPU cores - 1 | Parallel processing workers |
+Windows PowerShell example:
 
-## Output
+```powershell
+$env:DB_DSN="postgresql://postgres:PASSWORD@localhost:5432/news"
+```
 
-| File | Description |
-|---|---|
-| `articles_clean.csv` | Cleaned and deduplicated dataset |
-| `preprocessing_state.sqlite3` | Persistent deduplication database |
+Alternatively, create a `dsn.txt` file containing the connection string on a single line.
 
-The cleaned dataset includes article identifiers, URLs, domains, authors, publication dates, headlines, content, word counts, and combined text features.
+## Running the Notebook
 
-## Project Structure
+Open the notebook:
 
-    Task-2/
-    ├── preprocess.py
-    ├── requirements.txt
-    └── README.md
+```text
+02_tools_setup.ipynb
+```
 
-## Technology Stack
+Run all cells sequentially.
 
-Python · Pandas · Multiprocessing · SQLite · tqdm · Regular Expressions · SHA-256
+Review the outputs to confirm:
 
----
+- Required Python packages are available.
+- PostgreSQL connection succeeds.
+- The expected raw articles table exists.
+- The raw article count can be retrieved.
+- Available disk space meets the preliminary requirement.
+- Output directories have been created.
 
-**Designed for efficient, scalable, and ML-ready news data preparation.**
+## Expected Outcome
+
+After successful execution, the development environment and database are verified, and the required project directories are prepared.
+
+The notebook does not scrape, clean, modify, label, or train on news articles. Those operations belong to later project stages.
+
+## Next Stage
+
+**Stage 03 – News Data Preprocessing**
+
+The next stage uses the raw articles stored in PostgreSQL to perform data cleaning and prepare the preprocessed article records for subsequent validation and analysis.
