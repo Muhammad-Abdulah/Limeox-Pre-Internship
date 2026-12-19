@@ -1,1 +1,8 @@
-
+numpy
+pandas
+matplotlib
+psycopg2-binary
+scipy
+scikit-learn
+joblib
+lazypredict
